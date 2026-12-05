@@ -15,7 +15,7 @@ import "calendar_view_test.mocks.dart";
   [],
   customMocks: [MockSpec<AppDatabase>(as: #MockDatabaseClient)],
 )
-Future<void> _setupTests(WidgetTester tester) async {
+Future<void> _setupTests(WidgetTester tester, { Entry Function()? func}) async {
   tester.view.physicalSize = Size(400, 800);
   final dbClient = MockDatabaseClient();
 
@@ -26,7 +26,7 @@ Future<void> _setupTests(WidgetTester tester) async {
       overrides: [
         appDatabaseProvider.overrideWithValue(dbClient),
         entryProvider.overrideWithBuild(
-          (_, _) => Entry(
+          (_, _) => func != null ? func() : Entry(
             body: "BODY",
             location: null,
             images: [],
@@ -52,6 +52,22 @@ void main() {
     testWidgets("Contains correct subtitle", (tester) async {
       await _setupTests(tester);
       expect(find.text("00:00 Thu 01 January - TAG1, TAG2"), findsOne);
+    });
+
+    testWidgets("renders correctly.", (tester) async {
+      await _setupTests(tester);
+      await expectLater(
+        find.byType(EntryCard),
+        matchesGoldenFile("goldens/entry_card_default.png")
+      );
+    });
+
+    testWidgets("renders error correctly", (tester) async {
+      await _setupTests(tester, func: () => throw Exception("Couldn't load ${DateTime(2026, 1)}"));
+      await expectLater(
+        find.byType(EntryCard),
+        matchesGoldenFile("goldens/entry_card_error.png")
+      );
     });
   });
 }
