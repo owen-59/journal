@@ -21,8 +21,10 @@ import "package:local_journal/widgets/tags_editor.dart";
 import "package:local_journal/widgets/text_input.dialogue.dart";
 import "package:markdown_editor_live/markdown_editor_live.dart";
 import "package:path/path.dart" as path;
+import "package:riverpod_annotation/experimental/scope.dart";
 
 @RoutePage()
+@Dependencies([EntryNotifier])
 class EntryEditorPage extends ConsumerStatefulWidget {
   final DateTime dt;
   const EntryEditorPage({super.key, required this.dt});

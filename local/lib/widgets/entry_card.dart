@@ -8,8 +8,10 @@ import "package:local_journal/providers/image.dart";
 import "package:local_journal/router.gr.dart";
 import "package:local_journal/widgets/entry_card_template.dart";
 import "package:local_journal/widgets/error_card.dart";
+import "package:riverpod_annotation/experimental/scope.dart";
 import "package:substring_highlight/substring_highlight.dart";
 
+@Dependencies([EntryNotifier, entryMainImage])
 class EntryCard extends ConsumerWidget {
   final DateTime entryDt;
   final String? searchText;
