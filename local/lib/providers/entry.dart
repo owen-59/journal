@@ -9,11 +9,10 @@ import "package:local_journal/providers/entry_list.dart";
 import "package:local_journal/utils/file.dart";
 import "package:local_journal/utils/location.dart";
 import "package:riverpod_annotation/riverpod_annotation.dart";
-import "package:path/path.dart" as path;
 
 part "entry.g.dart";
 
-@riverpod
+@Riverpod(dependencies: [])
 class EntryNotifier extends _$EntryNotifier {
   @override
   Future<Entry> build(DateTime dt) async {

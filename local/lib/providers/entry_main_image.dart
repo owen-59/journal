@@ -5,7 +5,7 @@ import "package:riverpod_annotation/riverpod_annotation.dart";
 
 part "entry_main_image.g.dart";
 
-@riverpod
+@Riverpod(dependencies: [EntryNotifier])
 Future<Uint8List?> entryMainImage(
   Ref ref,
   DateTime dt,
