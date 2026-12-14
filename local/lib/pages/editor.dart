@@ -1,5 +1,4 @@
 import "dart:async";
-import "dart:io";
 
 import "package:auto_route/auto_route.dart";
 import "package:flutter/material.dart";
@@ -41,10 +40,6 @@ class _EntryEditorState extends ConsumerState<EntryEditorPage> {
   Widget build(BuildContext context) {
     final entry = ref.watch(entryProvider(widget.dt));
 
-    ref.listen(entryProvider(widget.dt), (prev, next) {
-      next.whenOrNull(data: (data) => body = data.body);
-    });
-
     return switch (entry) {
       AsyncData(:final value) => Scaffold(
         appBar: AppBar(
@@ -68,12 +63,16 @@ class _EntryEditorState extends ConsumerState<EntryEditorPage> {
                               initialValue: value.body,
                               autofocus: true,
                               onChanged: (text) => setState(() {
+                                logger.t("Edited entry: $text");
                                 body = text;
                                 hasBeenEdited = true;
                                 saveTimer.cancel();
                                 saveTimer = Timer(
                                   Duration(milliseconds: 100),
-                                  () => save(value),
+                                  () {
+                                    logger.t("Saving entry from timer: $text");
+                                    save(value);
+                                  },
                                 );
                               }),
                             ),
@@ -173,6 +172,8 @@ class _EntryEditorState extends ConsumerState<EntryEditorPage> {
   }
 
   void save(Entry entry) {
+    final contents = getCurrentContents(entry);
+    logger.t("Writing entry: $contents");
     ref
         .read(entryProvider(widget.dt).notifier)
         .writeWith(body: getCurrentContents(entry));
