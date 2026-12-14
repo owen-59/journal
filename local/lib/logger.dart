@@ -3,7 +3,9 @@ import "dart:io";
 import "package:logger/logger.dart";
 
 final Logger logger = Logger(
-  level: Platform.environment.containsKey("FLUTTER_TEST") ? Level.off : Level.debug,
+  level: Platform.environment.containsKey("FLUTTER_TEST")
+      ? Level.off
+      : Level.debug,
   printer: PrettyPrinter(
     colors: true,
     printEmojis: false,
