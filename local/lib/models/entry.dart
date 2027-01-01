@@ -1,13 +1,13 @@
 import "dart:typed_data";
 
 import "package:flutter/material.dart";
+import "package:local_journal/repositories/fs.dart";
+import "package:local_journal/utils/date.dart";
 import "package:local_journal/utils/location.dart";
 import "package:local_journal/utils/yaml.dart";
 import "package:local_journal/logger.dart";
 import "package:local_journal/utils/file.dart";
 import "package:local_journal/utils/frontmatter.dart";
-import "package:saf/saf.dart";
-import "package:saf_stream/saf_stream.dart";
 import "package:yaml/yaml.dart";
 
 class Entry implements Comparable<Entry> {
@@ -31,57 +31,48 @@ class Entry implements Comparable<Entry> {
   }
 
   Future<void> _moveImages(
-    String rootFolder,
+    Fs fs,
     List<String> images,
     DateTime oldDatetime,
     DateTime newDatetime,
-    Saf saf,
-    SafStream safStream,
+    List<String> imagesToSkipMoving,
   ) async {
     final oldEntryDirPath = parentPathFromDatetime(oldDatetime);
     final newEntryDirPath = parentPathFromDatetime(newDatetime);
 
     for (final image in images) {
+      if (imagesToSkipMoving.contains(image)) continue;
       final oldImagePath = [...oldEntryDirPath, image];
       final newImagePath = [...newEntryDirPath, image];
 
       logger.d("moving image $image from $oldImagePath to $newImagePath");
 
-      final imageBytes = await readFileBytes(
-        rootFolder,
-        oldImagePath,
-        saf,
-        safStream,
-      );
+      final imageBytes = await fs.readFileBytes(oldImagePath);
       if (imageBytes == null) {
         logger.w("Couldn't find image at $oldImagePath when moving it.");
         continue;
       }
 
-      await writeFileBytes(
-        rootFolder,
+      await fs.writeFileBytes(
         newImagePath,
         imageBytes,
         "image/xyz",
-        saf,
-        safStream,
       );
-      await deleteFile(rootFolder, oldImagePath, saf);
+      await fs.deleteFile(oldImagePath);
     }
   }
 
   Future<Entry> copyWith(
-    String rootFolder,
-    Saf saf,
-    SafStream safStream, {
+    Fs fs, {
     String? body,
     DateTime? datetime,
     List<String>? tags,
     List<String>? images,
     Location? location,
+    List<String> imagesToSkipMoving = const [],
   }) async {
     final isSameDay = DateUtils.isSameDay(
-      datetime ?? this.datetime,
+      datetime?.roundToNearestMinute() ?? this.datetime,
       this.datetime,
     );
     if (!isSameDay) {
@@ -90,12 +81,11 @@ class Entry implements Comparable<Entry> {
         "moving images because ${datetime ?? this.datetime}!=${this.datetime}",
       );
       await _moveImages(
-        rootFolder,
+        fs,
         newImages,
         this.datetime,
         datetime ?? this.datetime,
-        saf,
-        safStream,
+        imagesToSkipMoving,
       );
     }
 
@@ -108,7 +98,7 @@ class Entry implements Comparable<Entry> {
     );
   }
 
-  Future<void> write(String rootFolder, Saf saf, SafStream safStream) async {
+  Future<void> write(Fs fs) async {
     final path = pathFromDatetime(datetime);
 
     final Map<String, dynamic> yamlData = {"tags": tags, "images": images};
@@ -125,82 +115,47 @@ class Entry implements Comparable<Entry> {
 
     final content = addMdFrontmatter(body, yamlData);
 
-    await writeFileString(
-      rootFolder,
+    await fs.writeFileString(
       path,
       content,
       "text/markdown",
-      saf,
-      safStream,
     );
   }
 
-  Future<void> delete(String rootFolder, Saf saf, SafStream safStream) async {
+  Future<void> delete(Fs fs, {bool skipDeleteImages = false}) async {
     final path = pathFromDatetime(datetime);
     final folderPath = parentPathFromDatetime(datetime);
-    await deleteFile(rootFolder, path, saf);
-    for (final image in images) {
-      final imagePath = [...folderPath, image];
-      await deleteFile(rootFolder, imagePath, saf);
+    await fs.deleteFile(path);
+    if (!skipDeleteImages) {
+      for (final image in images) {
+        final imagePath = [...folderPath, image];
+        await fs.deleteFile(imagePath);
+      }
     }
   }
 
-  Future<Entry> addImage(
-    String rootFolder,
-    Uint8List bytes,
-    String name,
-    String ext,
-    Saf saf,
-    SafStream safStream,
-  ) async {
-    final fullName = name + ext;
-
-    final entryPath = pathFromDatetime(datetime);
-    final imagePath = [...entryPath.sublist(0, entryPath.length - 1), fullName];
-
-    logger.d("Adding image to entry at path $imagePath.");
-
-    await writeFileBytes(
-      rootFolder,
-      imagePath,
-      bytes,
-      "image/$ext",
-      saf,
-      safStream,
-    );
-
-    return copyWith(rootFolder, saf, safStream, images: [...images, fullName]);
-  }
-
   Future<Entry> removeImage(
-    String rootFolder,
+    Fs fs,
     String name,
-    Saf saf,
-    SafStream safStream,
   ) async {
     final entryPath = pathFromDatetime(datetime);
     final imagePath = [...entryPath.sublist(0, entryPath.length - 1), name];
 
     logger.d("Deleting image at path $imagePath");
 
-    await deleteFile(rootFolder, imagePath, saf);
+    await fs.deleteFile(imagePath);
 
     final newImages = images.where((image) => image != name).toList();
 
-    return copyWith(rootFolder, saf, safStream, images: newImages);
+    return copyWith(fs, images: newImages);
   }
 
   static Future<Entry?> read(
-    String datetimeString,
-    String rootFolder,
-    Saf saf,
-    SafStream safStream,
+    Fs fs,
+    DateTime datetime,
   ) async {
-    final datetime = DateTime.tryParse(datetimeString);
-    if (datetime == null) return null;
-
     final path = pathFromDatetime(datetime);
-    final content = await readFile(rootFolder.toString(), path, saf, safStream);
+    final content = await fs.readFileString(path);
     if (content == null) return null;
 
     return Entry.fromContent(content, datetime);

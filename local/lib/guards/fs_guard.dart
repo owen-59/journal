@@ -13,15 +13,15 @@ class FsGuard extends AutoRouteGuard {
     NavigationResolver resolver,
     StackRouter router,
   ) async {
-    final fsSetup = await ref.read(fsSetupProvider.future);
+    final fs = await ref.read(fsSetupProvider.future);
 
-    if (fsSetup || resolver.routeName == FolderSelectionRoute.name) {
+    if (fs != null || resolver.routeName == FolderSelectionRoute.name) {
       resolver.next();
     } else {
       resolver.redirectUntil(
         FolderSelectionRoute(
-          onGranted: (uri) {
-            ref.read(fsSetupProvider.notifier).setUri(uri);
+          onGranted: (uri) async {
+            await ref.read(fsSetupProvider.notifier).setUri(uri);
             resolver.next();
           },
         ),

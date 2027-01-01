@@ -1,22 +1,17 @@
 import "package:flutter/services.dart";
 import "package:isolate_kit/isolate_kit.dart";
 import "package:local_journal/models/entry.dart";
-import "package:saf/saf.dart";
-import "package:saf_stream/saf_stream.dart";
+import "package:local_journal/repositories/fs.dart";
 
 class UpdateStaleCachePayload {
   final DateTime dt;
-  final String rootFolder;
   final RootIsolateToken token;
-  final Saf saf;
-  final SafStream safStream;
+  final Fs fs;
 
   UpdateStaleCachePayload({
     required this.dt,
-    required this.rootFolder,
     required this.token,
-    required this.saf,
-    required this.safStream,
+    required this.fs,
   });
 }
 
@@ -40,12 +35,7 @@ class UpdateStaleCacheTask
     CancellationToken? cancellationToken,
   }) async {
     BackgroundIsolateBinaryMessenger.ensureInitialized(data.token);
-    final entry = Entry.read(
-      data.dt.toString(),
-      data.rootFolder,
-      data.saf,
-      data.safStream,
-    );
+    final entry = Entry.read(data.fs, data.dt);
     return entry;
   }
 }

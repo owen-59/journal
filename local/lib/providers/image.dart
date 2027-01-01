@@ -1,10 +1,9 @@
 import "dart:io";
 
 import "package:flutter/services.dart";
-import "package:local_journal/data_folder.dart";
 import "package:local_journal/logger.dart";
 import "package:local_journal/main.dart";
-import "package:local_journal/utils/file.dart";
+import "package:local_journal/providers/fs_setup.dart";
 import "package:local_journal/utils/path.dart";
 import "package:local_journal/workers/cache_image_task.dart";
 import "package:path_provider/path_provider.dart";
@@ -33,12 +32,10 @@ class ImageNotifier extends _$ImageNotifier {
   }
 
   Future<Uint8List?> loadOriginal() async {
-    final rootFolder = DataFolder().getFolder();
-    final saf = ref.watch(safProvider);
-    final safStream = ref.watch(safStreamProvider);
+    final fs = await ref.read(fsProvider);
     final imagePath = getImagePath(dt, name);
 
-    final bytes = await readFileBytes(rootFolder, imagePath, saf, safStream);
+    final bytes = await fs.readFileBytes(imagePath);
     if (bytes == null || quality == QualityLevel.full) return bytes;
 
     createCache(bytes);
