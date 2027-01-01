@@ -20,13 +20,9 @@ class SafFs extends Fs {
     String content,
     String mime,
   ) async {
-    await writeFileBytes(
-      path,
-      utf8.encode(content),
-      mime,
-    );
+    await writeFileBytes(path, utf8.encode(content), mime);
   }
-  
+
   @override
   Future<void> writeFileBytes(
     List<String> path,
@@ -36,7 +32,10 @@ class SafFs extends Fs {
     late final SafDocumentFile deepestDir;
 
     try {
-      deepestDir = await saf.mkdirp(rootFolder, path.sublist(0, path.length - 1));
+      deepestDir = await saf.mkdirp(
+        rootFolder,
+        path.sublist(0, path.length - 1),
+      );
     } catch (err) {
       logger.e("Error while getting the deepest directory: $err");
       rethrow;
@@ -66,19 +65,15 @@ class SafFs extends Fs {
       rethrow;
     }
   }
-  
+
   @override
-  Future<String?> readFileString(
-    List<String> path,
-  ) async {
+  Future<String?> readFileString(List<String> path) async {
     final fileBytes = await readFileBytes(path);
     return fileBytes == null ? null : utf8.decode(fileBytes);
   }
 
   @override
-  Future<Uint8List?> readFileBytes(
-    List<String> path,
-  ) async {
+  Future<Uint8List?> readFileBytes(List<String> path) async {
     final fileSafDocument = await saf.child(rootFolder, path);
     if (fileSafDocument == null) return null;
 
@@ -128,11 +123,13 @@ class SafFs extends Fs {
     }
     final files = await saf.list(uri);
     return files
-      .map((file) => FsFile(
-        path: [...path, file.name],
-        name: file.name,
-        isDir: file.isDir,
-      ))
-      .toList();
+        .map(
+          (file) => FsFile(
+            path: [...path, file.name],
+            name: file.name,
+            isDir: file.isDir,
+          ),
+        )
+        .toList();
   }
 }

@@ -295,20 +295,20 @@ class _EntryEditorState extends ConsumerState<EntryEditorPage> {
               true);
 
       await ref
-        .read(entryProvider(widget.dt).notifier)
-        .writeWith(body: getCurrentContents(entry));
+          .read(entryProvider(widget.dt).notifier)
+          .writeWith(body: getCurrentContents(entry));
 
       final newEntry = await ref
-        .read(entryProvider(widget.dt).notifier)
-        .addImage(
-          bytes, 
-          name, 
-          path.extension(image.path), 
-          shouldUseImageDt ? imageDt : null
-        );
-      
+          .read(entryProvider(widget.dt).notifier)
+          .addImage(
+            bytes,
+            name,
+            path.extension(image.path),
+            shouldUseImageDt ? imageDt : null,
+          );
+
       if (shouldUseImageDt && context.mounted) {
-          context.replaceRoute(EntryEditorRoute(dt: newEntry.datetime));
+        context.replaceRoute(EntryEditorRoute(dt: newEntry.datetime));
       }
     }
   }

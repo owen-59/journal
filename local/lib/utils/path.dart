@@ -46,4 +46,3 @@ List<String> parentPathFromDatetime(DateTime datetime) {
     datetime.day.toString().padLeft(2, "0"),
   ];
 }
-

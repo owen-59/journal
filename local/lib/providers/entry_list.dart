@@ -59,7 +59,7 @@ class EntryList extends _$EntryList {
                 UpdateStaleCachePayload(
                   dt: entryDt,
                   token: RootIsolateToken.instance!,
-                  fs: fs
+                  fs: fs,
                 ),
               );
           if (entry != null) {

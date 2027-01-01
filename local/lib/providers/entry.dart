@@ -92,10 +92,10 @@ class EntryNotifier extends _$EntryNotifier {
   }
 
   Future<Entry> addImage(
-    Uint8List bytes, 
-    String name, 
-    String ext, 
-    DateTime? imageDt
+    Uint8List bytes,
+    String name,
+    String ext,
+    DateTime? imageDt,
   ) async {
     final keepAliveLink = ref.keepAlive();
 
@@ -105,13 +105,12 @@ class EntryNotifier extends _$EntryNotifier {
 
       final imgName = name + ext;
       final entryPath = pathFromDatetime(imageDt ?? current.datetime);
-      final imagePath = [...entryPath.sublist(0, entryPath.length - 1), imgName];
+      final imagePath = [
+        ...entryPath.sublist(0, entryPath.length - 1),
+        imgName,
+      ];
 
-      await fs.writeFileBytes(
-        imagePath,
-        bytes,
-        "image/$ext",
-      );
+      await fs.writeFileBytes(imagePath, bytes, "image/$ext");
 
       final newEntry = await current.copyWith(
         fs,

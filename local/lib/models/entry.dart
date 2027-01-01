@@ -53,11 +53,7 @@ class Entry implements Comparable<Entry> {
         continue;
       }
 
-      await fs.writeFileBytes(
-        newImagePath,
-        imageBytes,
-        "image/xyz",
-      );
+      await fs.writeFileBytes(newImagePath, imageBytes, "image/xyz");
       await fs.deleteFile(oldImagePath);
     }
   }
@@ -115,11 +111,7 @@ class Entry implements Comparable<Entry> {
 
     final content = addMdFrontmatter(body, yamlData);
 
-    await fs.writeFileString(
-      path,
-      content,
-      "text/markdown",
-    );
+    await fs.writeFileString(path, content, "text/markdown");
   }
 
   Future<void> delete(Fs fs, {bool skipDeleteImages = false}) async {
@@ -134,10 +126,7 @@ class Entry implements Comparable<Entry> {
     }
   }
 
-  Future<Entry> removeImage(
-    Fs fs,
-    String name,
-  ) async {
+  Future<Entry> removeImage(Fs fs, String name) async {
     final entryPath = pathFromDatetime(datetime);
     final imagePath = [...entryPath.sublist(0, entryPath.length - 1), name];
 
@@ -150,10 +139,7 @@ class Entry implements Comparable<Entry> {
     return copyWith(fs, images: newImages);
   }
 
-  static Future<Entry?> read(
-    Fs fs,
-    DateTime datetime,
-  ) async {
+  static Future<Entry?> read(Fs fs, DateTime datetime) async {
     final path = pathFromDatetime(datetime);
     final content = await fs.readFileString(path);
     if (content == null) return null;
