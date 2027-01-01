@@ -5,8 +5,6 @@ import "package:local_journal/models/file.dart";
 abstract class Fs {
   /// Writes a file at [path], with content [content]
   /// and mime type [mime].
-  ///
-  /// Wrapper over [writeFileBytes] that encodes [content] as utf8.
   Future<void> writeFileString(List<String> path, String content, String mime);
 
   /// Writes a file at [path], with content [bytes]
@@ -17,8 +15,6 @@ abstract class Fs {
 
   /// Reads a file at [path] as a [String].
   /// Returns `null` if there was an error reading the file.
-  ///
-  /// Wrapper around [readFileBytes] that decodes the bytes as utf8.
   Future<String?> readFileString(List<String> path);
 
   /// Reads a file at [path] as a [Uint8List].

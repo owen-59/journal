@@ -96,7 +96,7 @@ class SafFs extends Fs {
   }
 
   @override
-  Future<SafDocumentFile> copyLocalFile(
+  Future<void> copyLocalFile(
     String srcPath,
     List<String> destPath,
     String mime,
@@ -105,7 +105,7 @@ class SafFs extends Fs {
       rootFolder,
       destPath.sublist(0, destPath.length - 1),
     );
-    return await saf.pasteLocalFile(
+    await saf.pasteLocalFile(
       srcPath,
       deepestDir.uri,
       destPath.last,
