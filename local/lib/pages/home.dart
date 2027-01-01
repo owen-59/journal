@@ -48,6 +48,7 @@ class _HomeScreenState extends ConsumerState<HomePage> {
         final tabsRouter = AutoTabsRouter.of(context);
 
         return Scaffold(
+          resizeToAvoidBottomInset: false,
           body: child,
           appBar: AppBar(
             title: Text("Journal"),
