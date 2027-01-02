@@ -105,6 +105,8 @@ class _EntryEditorState extends ConsumerState<EntryEditorPage> {
                               names: value.images,
                               removeCallback: (imageData) =>
                                   onRemoveImageLink(value, imageData),
+                              renameCallback: (imageData) =>
+                                  onRenameImageLink(value, imageData),
                             ),
                           ],
                         ),
@@ -316,6 +318,24 @@ class _EntryEditorState extends ConsumerState<EntryEditorPage> {
   Future<void> onRemoveImageLink(Entry entry, String imageData) async {
     logger.d("Removing $imageData from ${entry.datetime}");
     await ref.read(entryProvider(widget.dt).notifier).removeImage(imageData);
+  }
+
+  Future<void> onRenameImageLink(Entry entry, String imageName) async {
+    final name = await showDialog<String>(
+      context: context,
+      builder: (context) => TextInputDialog(),
+    );
+    if (name == null) return;
+
+    final ext =
+        (path.extension(imageName).isEmpty
+            ? null
+            : path.extension(imageName)) ??
+        ".jpg";
+
+    await ref
+        .read(entryProvider(widget.dt).notifier)
+        .renameImage(imageName, path.setExtension(name.trim(), ext));
   }
 
   Future<void> onSetLocationClicked(BuildContext context, Entry entry) async {

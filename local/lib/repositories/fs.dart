@@ -34,6 +34,10 @@ abstract class Fs {
     String mime,
   );
 
+  /// Moves a file from [srcPath] to [destPath],
+  /// creating directories as needed.
+  Future<void> move(List<String> srcPath, List<String> destPath);
+
   /// Lists the files in the directory at [path],
   /// returning `null` if the directory does not exist.
   Future<List<FsFile>?> listDirectory(List<String> path);

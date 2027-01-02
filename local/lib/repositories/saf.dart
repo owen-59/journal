@@ -1,6 +1,7 @@
 import "dart:convert";
+import "dart:io";
 
-import "package:drift/drift.dart";
+import "package:flutter/foundation.dart";
 import "package:local_journal/logger.dart";
 import "package:local_journal/models/file.dart";
 import "package:local_journal/repositories/fs.dart";
@@ -129,5 +130,26 @@ class SafFs extends Fs {
           ),
         )
         .toList();
+  }
+
+  @override
+  Future<void> move(List<String> srcPath, List<String> destPath) async {
+    final srcDir = srcPath.sublist(0, srcPath.length - 1);
+    final destDir = destPath.sublist(0, destPath.length - 1);
+
+    final srcFile = await saf.child(rootFolder, srcPath);
+    if (srcFile == null) {
+      throw PathNotFoundException(srcPath.join("/"), OSError());
+    }
+
+    if (listEquals(srcDir, destDir)) {
+      if (listEquals(srcPath, destPath)) return;
+
+      saf.rename(srcFile.uri, destPath.last);
+    } else {
+      final destDirDocument = await saf.mkdirp(rootFolder, destPath);
+      final newFile = await saf.moveTo(srcFile.uri, destDirDocument.uri);
+      await saf.rename(newFile.uri, destPath.last);
+    }
   }
 }
