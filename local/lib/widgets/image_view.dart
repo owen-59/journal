@@ -5,6 +5,7 @@ import "package:local_journal/providers/image.dart";
 class ImageView extends ConsumerStatefulWidget {
   // final ImageData imageData;
   final void Function() removeCallback;
+  final void Function() renameCallback;
   final DateTime entryDt;
   final String name;
 
@@ -12,6 +13,7 @@ class ImageView extends ConsumerStatefulWidget {
     super.key,
     // required this.imageData,
     required this.removeCallback,
+    required this.renameCallback,
     required this.entryDt,
     required this.name,
   });
@@ -62,9 +64,16 @@ class _ImageViewState extends ConsumerState<ImageView> {
                                 controller: _menuController,
                                 menuChildren: [
                                   MenuItemButton(
+                                    leadingIcon: const Icon(
+                                      Icons.drive_file_rename_outline,
+                                    ),
+                                    onPressed: widget.renameCallback,
+                                    child: const Text("Rename"),
+                                  ),
+                                  MenuItemButton(
                                     leadingIcon: const Icon(Icons.delete),
+                                    onPressed: widget.removeCallback,
                                     child: const Text("Delete"),
-                                    onPressed: () => widget.removeCallback(),
                                   ),
                                 ],
                                 builder: (context, controller, _) {

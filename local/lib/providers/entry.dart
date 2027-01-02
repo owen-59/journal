@@ -45,6 +45,7 @@ class EntryNotifier extends _$EntryNotifier {
     DateTime? datetime,
     List<String>? tags,
     Location? location,
+    List<String>? images,
   }) async {
     final current = state.asData?.value;
     final database = ref.watch(appDatabaseProvider);
@@ -63,6 +64,7 @@ class EntryNotifier extends _$EntryNotifier {
         datetime: datetime,
         tags: tags,
         location: location,
+        images: images,
       );
       final journal = ref.read(currentJournalProvider);
 
@@ -132,6 +134,25 @@ class EntryNotifier extends _$EntryNotifier {
         state = AsyncData(newEntry);
       }
       return newEntry;
+    } finally {
+      keepAliveLink.close();
+    }
+  }
+
+  Future<void> renameImage(String oldName, String newName) async {
+    final keepAliveLink = ref.keepAlive();
+
+    try {
+      final current = await future;
+      final fs = await ref.read(fsProvider);
+
+      final entryDir = parentPathFromDatetime(current.datetime);
+      await fs.move([...entryDir, oldName], [...entryDir, newName]);
+
+      final newImages = current.images
+          .map((imageName) => imageName == oldName ? newName : imageName)
+          .toList();
+      await writeWith(images: newImages);
     } finally {
       keepAliveLink.close();
     }

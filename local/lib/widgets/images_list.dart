@@ -5,12 +5,14 @@ class ImagesList extends StatelessWidget {
   final DateTime entryDt;
   final List<String> names;
   final void Function(String) removeCallback;
+  final void Function(String) renameCallback;
 
   const ImagesList({
     super.key,
     required this.entryDt,
     required this.names,
     required this.removeCallback,
+    required this.renameCallback,
   });
 
   @override
@@ -23,6 +25,7 @@ class ImagesList extends StatelessWidget {
         entryDt: entryDt,
         name: names[index],
         removeCallback: () => removeCallback(names[index]),
+        renameCallback: () => renameCallback(names[index]),
       ),
     );
   }

@@ -26,6 +26,7 @@ void main() {
               entryDt: DateTime(2026),
               names: List.generate(3, (i) => "$i"),
               removeCallback: (_) {},
+              renameCallback: (_) {},
             ),
           ),
         ),

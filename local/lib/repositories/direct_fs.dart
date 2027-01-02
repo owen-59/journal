@@ -103,4 +103,15 @@ class DirectFs extends Fs {
         )
         .toList();
   }
+
+  @override
+  Future<void> move(List<String> srcPath, List<String> destPath) async {
+    final srcFile = File(_resolvePath(srcPath));
+    final destRealPath = _resolvePath(destPath);
+
+    final parentDirectory = Directory(p.dirname(destRealPath));
+    await parentDirectory.create(recursive: true);
+
+    await srcFile.rename(destRealPath);
+  }
 }
