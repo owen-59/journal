@@ -1,5 +1,4 @@
 import "dart:async";
-import "dart:io";
 
 import "package:auto_route/auto_route.dart";
 import "package:flutter/material.dart";
@@ -22,8 +21,10 @@ import "package:local_journal/widgets/tags_editor.dart";
 import "package:local_journal/widgets/text_input.dialogue.dart";
 import "package:markdown_editor_live/markdown_editor_live.dart";
 import "package:path/path.dart" as path;
+import "package:riverpod_annotation/experimental/scope.dart";
 
 @RoutePage()
+@Dependencies([EntryNotifier])
 class EntryEditorPage extends ConsumerStatefulWidget {
   final DateTime dt;
   const EntryEditorPage({super.key, required this.dt});
@@ -40,10 +41,6 @@ class _EntryEditorState extends ConsumerState<EntryEditorPage> {
   @override
   Widget build(BuildContext context) {
     final entry = ref.watch(entryProvider(widget.dt));
-
-    ref.listen(entryProvider(widget.dt), (prev, next) {
-      next.whenOrNull(data: (data) => body = data.body);
-    });
 
     return switch (entry) {
       AsyncData(:final value) => Scaffold(
@@ -68,12 +65,16 @@ class _EntryEditorState extends ConsumerState<EntryEditorPage> {
                               initialValue: value.body,
                               autofocus: true,
                               onChanged: (text) => setState(() {
+                                logger.t("Edited entry: $text");
                                 body = text;
                                 hasBeenEdited = true;
                                 saveTimer.cancel();
                                 saveTimer = Timer(
                                   Duration(milliseconds: 100),
-                                  () => save(value),
+                                  () {
+                                    logger.t("Saving entry from timer: $text");
+                                    save(value);
+                                  },
                                 );
                               }),
                             ),
@@ -173,6 +174,8 @@ class _EntryEditorState extends ConsumerState<EntryEditorPage> {
   }
 
   void save(Entry entry) {
+    final contents = getCurrentContents(entry);
+    logger.t("Writing entry: $contents");
     ref
         .read(entryProvider(widget.dt).notifier)
         .writeWith(body: getCurrentContents(entry));
@@ -291,21 +294,21 @@ class _EntryEditorState extends ConsumerState<EntryEditorPage> {
               ) ==
               true);
 
-      if (shouldUseImageDt) {
-        final newEntry = await ref
-            .read(entryProvider(widget.dt).notifier)
-            .writeWith(datetime: imageDt, body: getCurrentContents(entry));
-        await ref
-            .read(entryProvider(newEntry.datetime).notifier)
-            .addImage(bytes, name, path.extension(image.path));
-        await ref.read(entryProvider(newEntry.datetime).notifier).writeWith();
-        if (context.mounted) {
-          context.replaceRoute(EntryEditorRoute(dt: newEntry.datetime));
-        }
-      } else {
-        await ref
-            .read(entryProvider(widget.dt).notifier)
-            .addImage(bytes, name, path.extension(image.path));
+      await ref
+          .read(entryProvider(widget.dt).notifier)
+          .writeWith(body: getCurrentContents(entry));
+
+      final newEntry = await ref
+          .read(entryProvider(widget.dt).notifier)
+          .addImage(
+            bytes,
+            name,
+            path.extension(image.path),
+            shouldUseImageDt ? imageDt : null,
+          );
+
+      if (shouldUseImageDt && context.mounted) {
+        context.replaceRoute(EntryEditorRoute(dt: newEntry.datetime));
       }
     }
   }

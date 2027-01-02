@@ -8,7 +8,7 @@ import "package:riverpod_annotation/riverpod_annotation.dart";
 
 part "images.g.dart";
 
-@riverpod
+@Riverpod(dependencies: [EntryNotifier])
 Future<List<ImageData>> images(Ref ref, DateTime entryDt) async {
   final asyncValue = ref.watch(entryProvider(entryDt));
   final entry = asyncValue.asData?.value;

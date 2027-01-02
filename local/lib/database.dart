@@ -2,6 +2,7 @@ import "package:drift/drift.dart";
 import "package:drift_flutter/drift_flutter.dart";
 import "package:local_journal/database.steps.dart";
 import "package:local_journal/models/entry.dart";
+import "package:local_journal/models/journal.dart";
 import "package:local_journal/utils/string_list_converter.dart";
 import "package:path_provider/path_provider.dart";
 
@@ -9,7 +10,7 @@ part "database.g.dart";
 
 const cacheTtl = Duration(days: 30);
 
-EntriesCacheCompanion cacheEntryFromEntry(Entry entry) {
+EntriesCacheCompanion cacheEntryFromEntry(Entry entry, int journalId) {
   return EntriesCacheCompanion(
     createdDate: Value(entry.datetime),
     body: Value(entry.body),
@@ -18,6 +19,7 @@ EntriesCacheCompanion cacheEntryFromEntry(Entry entry) {
     lastCheckedAt: Value(DateTime.now()),
     longitude: Value.absentIfNull(entry.location?.longitude),
     latitude: Value.absentIfNull(entry.location?.latitude),
+    journalId: Value(journalId),
   );
 }
 
@@ -29,6 +31,7 @@ class EntriesCache extends Table {
   TextColumn get images => text().map(const StringListConverter()).nullable()();
   Column<double> get longitude => real().nullable()();
   Column<double> get latitude => real().nullable()();
+  IntColumn get journalId => integer().references(JournalMetadata, #id)();
 
   @override
   Set<Column<Object>> get primaryKey => {createdDate};
@@ -43,14 +46,20 @@ class LocationPresets extends Table {
   Column<double> get latitude => real()();
 }
 
-@DriftDatabase(tables: [EntriesCache, LocationPresets])
+class JournalMetadata extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  TextColumn get locator => text()();
+  TextColumn get driver => text().map(EnumNameConverter(FsDriverType.values))();
+}
+
+@DriftDatabase(tables: [EntriesCache, LocationPresets, JournalMetadata])
 class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? executor]) : super(executor ?? _openConnection());
 
   AppDatabase.forTesting(super.e);
 
   @override
-  int get schemaVersion => 7;
+  int get schemaVersion => 8;
 
   @override
   MigrationStrategy get migration {
@@ -104,6 +113,11 @@ extension Migrations on GeneratedDatabase {
     },
     from6To7: (m, schema) async {
       await m.createTable(schema.locationPresets);
+    },
+    from7To8: (m, schema) async {
+      await m.createTable(schema.journalMetadata);
+      await m.deleteTable(schema.entriesCache.actualTableName);
+      await m.createTable(schema.entriesCache);
     },
   );
 }
