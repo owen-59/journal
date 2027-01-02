@@ -176,8 +176,9 @@ class FolderSelectionPage extends ConsumerWidget {
                                         ref
                                             .read(fsSetupProvider.notifier)
                                             .setCurrent(journal);
-                                        if (onGranted != null)
+                                        if (onGranted != null) {
                                           onGranted!(journal);
+                                        }
                                       },
                                     ),
                                   ),

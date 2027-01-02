@@ -9,7 +9,6 @@ import "package:local_journal/repositories/direct_fs.dart";
 import "package:local_journal/repositories/fs.dart";
 import "package:local_journal/repositories/saf.dart";
 import "package:riverpod_annotation/riverpod_annotation.dart";
-import "package:shared_preferences/shared_preferences.dart";
 
 part "fs_setup.g.dart";
 
@@ -20,7 +19,7 @@ class FsSetup extends _$FsSetup {
   @override
   Future<Fs?> build() async {
     final db = ref.watch(appDatabaseProvider);
-    final prefs = SharedPreferencesAsync();
+    final prefs = ref.watch(prefsProvider);
 
     final journals = await db.select(db.journalMetadata).get();
     if (journals.isEmpty) return null;
@@ -79,7 +78,7 @@ class FsSetup extends _$FsSetup {
     currentJournal = journal;
     ref.invalidate(entryListProvider);
     ref.invalidate(currentJournalProvider);
-    final prefs = SharedPreferencesAsync();
+    final prefs = ref.read(prefsProvider);
     prefs.setInt("current-journal-id", journal.id);
   }
 }
