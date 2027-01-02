@@ -11,7 +11,7 @@ dependencies:
     sdk: flutter
 
   saf: ^2.1.0
-  saf_stream: ^3.0.0
+  saf_stream: ^4.0.3
   flutter_riverpod: ^3.5.0
   riverpod_annotation: ^4.0.8
   logger: ^2.7.0
