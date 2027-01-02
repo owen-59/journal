@@ -68,7 +68,9 @@ class EntryNotifier extends _$EntryNotifier {
 
       if (newEntry.datetime != current.datetime) {
         await current.delete(fs);
-        ref.read(entryListProvider(journal).notifier).removeEntry(current.datetime);
+        ref
+            .read(entryListProvider(journal).notifier)
+            .removeEntry(current.datetime);
       }
       await newEntry.write(fs);
       ref.read(entryListProvider(journal).notifier).addEntry(newEntry.datetime);

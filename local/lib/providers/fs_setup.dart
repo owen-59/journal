@@ -26,13 +26,19 @@ class FsSetup extends _$FsSetup {
     if (journals.isEmpty) return null;
 
     final id = await prefs.getInt("current-journal-id");
-    final current = id != null ? journals.firstWhere((journal) => journal.id == id) : null;
+    final current = id != null
+        ? journals.firstWhere((journal) => journal.id == id)
+        : null;
 
     final journal = current ?? journals.first;
-    currentJournal = JournalWithId(locator: journal.locator, driver: journal.driver, id: journal.id);
+    currentJournal = JournalWithId(
+      locator: journal.locator,
+      driver: journal.driver,
+      id: journal.id,
+    );
     final driver = journal.driver == FsDriverType.safFs
-      ? _createSafFs(journal.locator)
-      : DirectFs(rootPath: journal.locator);
+        ? _createSafFs(journal.locator)
+        : DirectFs(rootPath: journal.locator);
 
     return driver;
   }
@@ -45,20 +51,26 @@ class FsSetup extends _$FsSetup {
 
   Future<int> addJournal(Journal journal) async {
     final db = ref.read(appDatabaseProvider);
-    final id = await db.into(db.journalMetadata).insert(JournalMetadataCompanion.insert(
-      locator: journal.locator,
-      driver: journal.driver
-    ));
+    final id = await db
+        .into(db.journalMetadata)
+        .insert(
+          JournalMetadataCompanion.insert(
+            locator: journal.locator,
+            driver: journal.driver,
+          ),
+        );
     ref.invalidate(journalsProvider);
 
-    setCurrent(JournalWithId(driver: journal.driver, locator: journal.locator, id: id));
+    setCurrent(
+      JournalWithId(driver: journal.driver, locator: journal.locator, id: id),
+    );
     return id;
   }
 
   void setCurrent(JournalWithId journal) {
     final fs = switch (journal.driver) {
       FsDriverType.safFs => _createSafFs(journal.locator),
-      FsDriverType.directFs => DirectFs(rootPath: journal.locator)
+      FsDriverType.directFs => DirectFs(rootPath: journal.locator),
     };
     state = AsyncData(fs);
     if (currentJournal != null) {

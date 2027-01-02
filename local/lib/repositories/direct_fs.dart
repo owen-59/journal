@@ -14,7 +14,6 @@ class DirectFs extends Fs {
   @override
   String toString() => "DirectFs at $rootPath";
 
-
   String _resolvePath(List<String> path) {
     return p.joinAll([rootPath, ...path]);
   }

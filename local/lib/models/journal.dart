@@ -10,7 +10,4 @@ class Journal {
   String toString() => "$driver journal at $locator";
 }
 
-enum FsDriverType{
-  safFs,
-  directFs,
-}
+enum FsDriverType { safFs, directFs }

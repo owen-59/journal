@@ -58,7 +58,9 @@ class _AppState extends ConsumerState<App> {
 
       try {
         final journal = _providerContainer.read(currentJournalProvider);
-        final entryList = _providerContainer.read(entryListProvider(journal).notifier);
+        final entryList = _providerContainer.read(
+          entryListProvider(journal).notifier,
+        );
         final entryDt = await entryList.createEntryWithImage(File(file.path));
         logger.d("Going to /entry/$entryDt from sharing intent.");
         _appRouter.push(EntryEditorRoute(dt: entryDt));

@@ -13,10 +13,12 @@ class FsStatus extends _$FsStatus {
       case FsDriverType.safFs:
         final saf = ref.watch(safProvider);
         final permissions = await saf.persistedPermissions();
-        return permissions.any((permission) => locator.startsWith(permission.uri));
+        return permissions.any(
+          (permission) => locator.startsWith(permission.uri),
+        );
       case FsDriverType.directFs:
         final status = await Permission.manageExternalStorage.status;
         return status.isGranted;
     }
-  } 
+  }
 }

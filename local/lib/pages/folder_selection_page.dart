@@ -26,10 +26,7 @@ class FolderSelectionPage extends ConsumerWidget {
 
       if (dir != null) {
         logger.i("Chosen uri: ${dir.uri}");
-        final journal = Journal(
-          driver: FsDriverType.safFs,
-          locator: dir.uri
-        );
+        final journal = Journal(driver: FsDriverType.safFs, locator: dir.uri);
         await ref.read(fsSetupProvider.notifier).addJournal(journal);
         if (onGranted != null) onGranted!(journal);
       }
@@ -56,16 +53,13 @@ class FolderSelectionPage extends ConsumerWidget {
                 onSelect: (path) => Navigator.of(context).pop(path),
               ),
             ),
-          )
-        )
+          ),
+        ),
       );
       logger.i("Chosen path: $path");
       if (path == null) return;
 
-      final journal = Journal(
-        driver: FsDriverType.directFs,
-        locator: path
-      );
+      final journal = Journal(driver: FsDriverType.directFs, locator: path);
       await ref.read(fsSetupProvider.notifier).addJournal(journal);
       if (onGranted != null) onGranted!(journal);
     } else if (status.isDenied) {
@@ -77,15 +71,15 @@ class FolderSelectionPage extends ConsumerWidget {
           title: const Text("Permission Denied"),
           content: const Text(
             "Requesting direct access to the file system failed. "
-            "Please try again, or use SAF."
+            "Please try again, or use SAF.",
           ),
           actions: [
             TextButton(
               onPressed: () => context.pop(),
               child: const Text("Okay"),
-            )
+            ),
           ],
-        ) 
+        ),
       );
     }
   }
@@ -103,15 +97,22 @@ class FolderSelectionPage extends ConsumerWidget {
             children: [
               Expanded(
                 child: Align(
-                  alignment: Alignment.bottomCenter, 
+                  alignment: Alignment.bottomCenter,
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      const Icon(Icons.folder_shared, size: 80, color: Colors.blue),
+                      const Icon(
+                        Icons.folder_shared,
+                        size: 80,
+                        color: Colors.blue,
+                      ),
                       const SizedBox(height: 24),
                       const Text(
                         "Folder Access Required",
-                        style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
+                        style: TextStyle(
+                          fontSize: 22,
+                          fontWeight: FontWeight.bold,
+                        ),
                       ),
                       const SizedBox(height: 12),
                       const Text(
@@ -130,11 +131,10 @@ class FolderSelectionPage extends ConsumerWidget {
                           ),
                           ElevatedButton(
                             onPressed: () => _requestDirectAccess(context, ref),
-                            child: const Text("Grant direct access")
-                          )
+                            child: const Text("Grant direct access"),
+                          ),
                         ],
                       ),
-
                     ],
                   ),
                 ),
@@ -146,38 +146,55 @@ class FolderSelectionPage extends ConsumerWidget {
                     const SizedBox(height: 8.0),
                     const Text(
                       "Select an Existing Journal",
-                      style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
+                      style: TextStyle(
+                        fontSize: 22,
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
                     switch (currentJournals) {
-                      AsyncData(value: final currentJournals) when currentJournals.isNotEmpty => Flexible(
-                        child: ListView(
-                          shrinkWrap: true,
-                          children: currentJournals.map((journal) => Card.outlined(
-                            clipBehavior: Clip.antiAlias,
-                            child: ListTile(
-                              leading: switch (journal.driver) {
-                                FsDriverType.safFs => Text("SAF"),
-                                FsDriverType.directFs => Text("Direct")
-                              },
-                              title: Text(
-                                journal.locator,
-                                style: Theme.of(context).textTheme.bodySmall,
-                              ),
-                              onTap: () {
-                                ref.read(fsSetupProvider.notifier).setCurrent(journal);
-                                if (onGranted != null) onGranted!(journal);
-                              },
-                            ),
-                          )).toList(),
+                      AsyncData(value: final currentJournals)
+                          when currentJournals.isNotEmpty =>
+                        Flexible(
+                          child: ListView(
+                            shrinkWrap: true,
+                            children: currentJournals
+                                .map(
+                                  (journal) => Card.outlined(
+                                    clipBehavior: Clip.antiAlias,
+                                    child: ListTile(
+                                      leading: switch (journal.driver) {
+                                        FsDriverType.safFs => Text("SAF"),
+                                        FsDriverType.directFs => Text("Direct"),
+                                      },
+                                      title: Text(
+                                        journal.locator,
+                                        style: Theme.of(context)
+                                            .textTheme
+                                            .bodySmall,
+                                      ),
+                                      onTap: () {
+                                        ref
+                                            .read(fsSetupProvider.notifier)
+                                            .setCurrent(journal);
+                                        if (onGranted != null)
+                                          onGranted!(journal);
+                                      },
+                                    ),
+                                  ),
+                                )
+                                .toList(),
+                          ),
                         ),
-                      ),
                       AsyncData() => Text("No journals found."),
                       AsyncLoading() => const CircularProgressIndicator(),
-                      AsyncError(:final error, :final stackTrace) => ErrorCard(error: error, stackTrace: stackTrace) 
-                    }
+                      AsyncError(:final error, :final stackTrace) => ErrorCard(
+                        error: error,
+                        stackTrace: stackTrace,
+                      ),
+                    },
                   ],
                 ),
-              )
+              ),
             ],
           ),
         ),

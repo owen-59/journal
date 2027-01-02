@@ -27,15 +27,15 @@ class ExtrasPage extends StatelessWidget {
               leading: Icon(Symbols.stacks_rounded),
               title: Text("Switch Journal"),
               onTap: () => {
-                context.pushRoute(FolderSelectionRoute(
-                  onGranted: (_) => AutoRouter.of(context).pushAndPopUntil(
-                    HomeRoute(),
-                    predicate: (_) => false
-                  )
-                ))
+                context.pushRoute(
+                  FolderSelectionRoute(
+                    onGranted: (_) => AutoRouter.of(context)
+                        .pushAndPopUntil(HomeRoute(), predicate: (_) => false),
+                  ),
+                ),
               },
             ),
-          )
+          ),
         ],
       ),
     );

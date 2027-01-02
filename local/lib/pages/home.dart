@@ -108,7 +108,9 @@ class _HomeScreenState extends ConsumerState<HomePage> {
 
   Future<void> createEntry(BuildContext context, WidgetRef ref) async {
     final journal = ref.read(currentJournalProvider);
-    final entryDatetime = await ref.read(entryListProvider(journal).notifier).newEntry();
+    final entryDatetime = await ref
+        .read(entryListProvider(journal).notifier)
+        .newEntry();
 
     if (context.mounted) {
       context.pushRoute(EntryEditorRoute(dt: entryDatetime));
