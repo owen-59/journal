@@ -48,10 +48,7 @@ class SafFs extends Fs {
       final currentFile = await saf.child(deepestDir.uri, [path.last]);
 
       if (currentFile != null) {
-        await safStream.writeFileUriBytes(
-          currentFile.uri,
-          bytes
-        );
+        await safStream.writeFileUriBytes(currentFile.uri, bytes);
       } else {
         await safStream.writeFileBytes(
           deepestDir.uri,
