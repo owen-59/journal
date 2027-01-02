@@ -46,23 +46,21 @@ class SafFs extends Fs {
 
     try {
       final currentFile = await saf.child(deepestDir.uri, [path.last]);
-      if (currentFile != null) {
-        await saf.delete(currentFile.uri);
-      }
-    } catch (err) {
-      logger.e("While running saf.child: $err");
-      rethrow;
-    }
 
-    try {
-      await safStream.writeFileBytes(
-        deepestDir.uri,
-        path.last,
-        mime,
-        bytes,
-        overwrite: true,
-        append: false,
-      );
+      if (currentFile != null) {
+        await safStream.writeFileUriBytes(
+          currentFile.uri,
+          bytes
+        );
+      } else {
+        await safStream.writeFileBytes(
+          deepestDir.uri,
+          path.last,
+          mime,
+          bytes,
+          overwrite: true,
+        );
+      }
     } catch (err) {
       logger.e("While writing file: $err");
       rethrow;
@@ -83,7 +81,7 @@ class SafFs extends Fs {
     try {
       return await safStream.readFileBytes(fileSafDocument.uri);
     } catch (err) {
-      logger.w("Failed reading an entry at ${fileSafDocument.uri}.");
+      logger.w("Failed reading an entry at ${fileSafDocument.uri}: $err");
       return null;
     }
   }
