@@ -268,48 +268,46 @@ class _EntryEditorState extends ConsumerState<EntryEditorPage> {
     final picker = ImagePicker();
     final image = await picker.pickImage(source: ImageSource.gallery);
 
-    if (image == null) return;
-    if (context.mounted) {
-      final name = await showDialog<String>(
-        context: context,
-        builder: (context) => TextInputDialog(),
-      );
-      if (name == null) return;
+    if (image == null || !context.mounted) return;
+    final name = await showDialog<String>(
+      context: context,
+      builder: (context) => TextInputDialog(),
+    );
+    if (name == null) return;
 
-      final bytes = await image.readAsBytes();
-      final imageDt = await datetimeFromExif(bytes);
+    final bytes = await image.readAsBytes();
+    final imageDt = await datetimeFromExif(bytes);
 
-      final shouldUseImageDt =
-          imageDt != null &&
-          context.mounted &&
-          (await showDialog<bool>(
-                context: context,
-                builder: (context) => ConfirmDialogue(
-                  titleText: "Use image date?",
-                  description: "Should this date be changed to $imageDt?",
-                  cancelText: "No",
-                  confirmText: "Yes",
-                  isDestructive: false,
-                ),
-              ) ==
-              true);
+    final shouldUseImageDt =
+        imageDt != null &&
+        context.mounted &&
+        (await showDialog<bool>(
+              context: context,
+              builder: (context) => ConfirmDialogue(
+                titleText: "Use image date?",
+                description: "Should this date be changed to $imageDt?",
+                cancelText: "No",
+                confirmText: "Yes",
+                isDestructive: false,
+              ),
+            ) ==
+            true);
 
-      await ref
-          .read(entryProvider(widget.dt).notifier)
-          .writeWith(body: getCurrentContents(entry));
+    await ref
+        .read(entryProvider(widget.dt).notifier)
+        .writeWith(body: getCurrentContents(entry));
 
-      final newEntry = await ref
-          .read(entryProvider(widget.dt).notifier)
-          .addImage(
-            bytes,
-            name,
-            path.extension(image.path),
-            shouldUseImageDt ? imageDt : null,
-          );
+    final newEntry = await ref
+        .read(entryProvider(widget.dt).notifier)
+        .addImage(
+          bytes,
+          name.trim(),
+          path.extension(image.path),
+          shouldUseImageDt ? imageDt : null,
+        );
 
-      if (shouldUseImageDt && context.mounted) {
-        context.replaceRoute(EntryEditorRoute(dt: newEntry.datetime));
-      }
+    if (shouldUseImageDt && context.mounted) {
+      context.replaceRoute(EntryEditorRoute(dt: newEntry.datetime));
     }
   }
 
