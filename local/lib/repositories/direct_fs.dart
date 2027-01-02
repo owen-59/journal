@@ -11,6 +11,10 @@ class DirectFs extends Fs {
 
   DirectFs({required this.rootPath});
 
+  @override
+  String toString() => "DirectFs at $rootPath";
+
+
   String _resolvePath(List<String> path) {
     return p.joinAll([rootPath, ...path]);
   }

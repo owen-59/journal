@@ -6,7 +6,7 @@ import "package:local_journal/logger.dart";
 import "package:local_journal/main.dart";
 import "package:local_journal/providers/entry_list.dart";
 import "package:local_journal/providers/fs_setup.dart";
-import "package:local_journal/utils/file.dart";
+import "package:local_journal/utils/path.dart";
 import "package:local_journal/utils/location.dart";
 import "package:riverpod_annotation/riverpod_annotation.dart";
 
@@ -19,6 +19,7 @@ class EntryNotifier extends _$EntryNotifier {
     logger.d("Loading entry $dt");
     final database = ref.watch(appDatabaseProvider);
     final fs = await ref.watch(fsProvider);
+    final journal = ref.watch(currentJournalProvider);
 
     final path = pathFromDatetime(dt);
     final content = await fs.readFileString(path);
@@ -32,7 +33,7 @@ class EntryNotifier extends _$EntryNotifier {
     if (entry != null) {
       database
           .into(database.entriesCache)
-          .insertOnConflictUpdate(cacheEntryFromEntry(entry));
+          .insertOnConflictUpdate(cacheEntryFromEntry(entry, journal.id));
       return entry;
     }
 
@@ -63,16 +64,17 @@ class EntryNotifier extends _$EntryNotifier {
         tags: tags,
         location: location,
       );
+      final journal = ref.read(currentJournalProvider);
 
       if (newEntry.datetime != current.datetime) {
         await current.delete(fs);
-        ref.read(entryListProvider.notifier).removeEntry(current.datetime);
+        ref.read(entryListProvider(journal).notifier).removeEntry(current.datetime);
       }
       await newEntry.write(fs);
-      ref.read(entryListProvider.notifier).addEntry(newEntry.datetime);
+      ref.read(entryListProvider(journal).notifier).addEntry(newEntry.datetime);
       database
           .into(database.entriesCache)
-          .insertOnConflictUpdate(cacheEntryFromEntry(newEntry));
+          .insertOnConflictUpdate(cacheEntryFromEntry(newEntry, journal.id));
       state = AsyncData(newEntry);
       return newEntry;
     } finally {
@@ -81,6 +83,7 @@ class EntryNotifier extends _$EntryNotifier {
   }
 
   Future<void> delete() async {
+    final journal = ref.read(currentJournalProvider);
     final current = state.asData?.value;
     final fs = await ref.read(fsProvider);
     if (current == null) {
@@ -88,7 +91,7 @@ class EntryNotifier extends _$EntryNotifier {
       throw Exception("Tried to update entry when the provider was busy.");
     }
     await current.delete(fs);
-    ref.read(entryListProvider.notifier).removeEntry(current.datetime);
+    ref.read(entryListProvider(journal).notifier).removeEntry(current.datetime);
   }
 
   Future<Entry> addImage(

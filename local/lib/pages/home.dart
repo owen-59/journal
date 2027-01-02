@@ -6,6 +6,7 @@ import "package:local_journal/pages/entry_list.dart";
 import "package:local_journal/pages/search.dart";
 import "package:local_journal/providers/cache_entries.dart";
 import "package:local_journal/providers/entry_list.dart";
+import "package:local_journal/providers/fs_setup.dart";
 import "package:local_journal/router.gr.dart";
 
 @RoutePage()
@@ -106,7 +107,8 @@ class _HomeScreenState extends ConsumerState<HomePage> {
   }
 
   Future<void> createEntry(BuildContext context, WidgetRef ref) async {
-    final entryDatetime = await ref.read(entryListProvider.notifier).newEntry();
+    final journal = ref.read(currentJournalProvider);
+    final entryDatetime = await ref.read(entryListProvider(journal).notifier).newEntry();
 
     if (context.mounted) {
       context.pushRoute(EntryEditorRoute(dt: entryDatetime));
@@ -116,7 +118,8 @@ class _HomeScreenState extends ConsumerState<HomePage> {
   }
 
   void onDateClicked(BuildContext context, WidgetRef ref) {
-    ref.read(entryListProvider).whenData((entries) async {
+    final journal = ref.read(currentJournalProvider);
+    ref.read(entryListProvider(journal)).whenData((entries) async {
       final chosenDate = await showDatePicker(
         context: context,
         initialDate: DateTime.now().isAfter(entries.first)

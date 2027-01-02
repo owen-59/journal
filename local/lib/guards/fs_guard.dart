@@ -20,8 +20,7 @@ class FsGuard extends AutoRouteGuard {
     } else {
       resolver.redirectUntil(
         FolderSelectionRoute(
-          onGranted: (uri) async {
-            await ref.read(fsSetupProvider.notifier).setUri(uri);
+          onGranted: (journal) async {
             resolver.next();
           },
         ),

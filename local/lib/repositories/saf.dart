@@ -15,6 +15,9 @@ class SafFs extends Fs {
   SafFs({required this.saf, required this.safStream, required this.rootFolder});
 
   @override
+  String toString() => "SafFs at $rootFolder";
+
+  @override
   Future<void> writeFileString(
     List<String> path,
     String content,

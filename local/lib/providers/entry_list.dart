@@ -10,20 +10,21 @@ import "package:local_journal/main.dart";
 import "package:local_journal/providers/cache_entries.dart";
 import "package:local_journal/providers/entry.dart";
 import "package:local_journal/providers/fs_setup.dart";
+import "package:local_journal/providers/journals.dart";
 import "package:local_journal/utils/exif.dart";
-import "package:local_journal/utils/file.dart";
+import "package:local_journal/utils/path.dart";
 import "package:local_journal/workers/update_stale_cache_task.dart";
 import "package:riverpod_annotation/riverpod_annotation.dart";
 import "package:path/path.dart" as path;
 
 part "entry_list.g.dart";
 
-@Riverpod(keepAlive: true)
+@riverpod
 class EntryList extends _$EntryList {
   var _state = <DateTime>[];
 
   @override
-  Future<List<DateTime>> build() async {
+  Future<List<DateTime>> build(JournalWithId journal) async {
     await fullReload();
     return _state;
   }
@@ -52,7 +53,7 @@ class EntryList extends _$EntryList {
       if (lastChecked == null ||
           DateTime.now().difference(lastChecked) > cacheTtl) {
         (() async {
-          final fs = await ref.watch(fsProvider);
+          final fs = await ref.read(fsProvider);
           final entry = await ref
               .read(workerManagerProvider)
               .updateStaleEntry(
@@ -64,7 +65,7 @@ class EntryList extends _$EntryList {
               );
           if (entry != null) {
             final database = ref.read(appDatabaseProvider);
-            final entryCacheData = cacheEntryFromEntry(entry);
+            final entryCacheData = cacheEntryFromEntry(entry, journal.id);
             database
                 .into(database.entriesCache)
                 .insertOnConflictUpdate(entryCacheData);
@@ -110,10 +111,10 @@ class EntryList extends _$EntryList {
   }
 
   Future<void> fullReload() async {
+    final keepAliveLink = ref.keepAlive();
     try {
-      logger.i("Doing expensive full entry reload.");
-
       final fs = await ref.read(fsProvider);
+      logger.i("Doing expensive full entry reload, loading from $fs");
 
       final yearDirs = (await fs.listDirectory([]) ?? [])
           .where((file) => file.isDir && int.tryParse(file.name) != null)
@@ -171,6 +172,7 @@ class EntryList extends _$EntryList {
       state = AsyncData(_state);
     } catch (err, trace) {
       state = AsyncError(err, trace);
+      keepAliveLink.close();
     }
   }
 
@@ -199,5 +201,11 @@ class EntryList extends _$EntryList {
     )..where((tbl) => tbl.createdDate.isNotIn(entries))).go();
 
     ref.invalidate(cacheEntriesProvider);
+  }
+
+  void reset() {
+    logger.d("Resetting entry list.");
+    _state = [];
+    state = const AsyncLoading();
   }
 }
