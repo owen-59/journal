@@ -7,6 +7,7 @@ import "package:flutter_keyboard_controller/flutter_keyboard_controller.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
 import "package:local_journal/logger.dart";
 import "package:local_journal/providers/entry_list.dart";
+import "package:local_journal/providers/fs_setup.dart";
 import "package:local_journal/router.dart";
 import "package:local_journal/router.gr.dart";
 import "package:share_handler/share_handler.dart";
@@ -56,7 +57,10 @@ class _AppState extends ConsumerState<App> {
       final file = media.attachments![0]!;
 
       try {
-        final entryList = _providerContainer.read(entryListProvider.notifier);
+        final journal = _providerContainer.read(currentJournalProvider);
+        final entryList = _providerContainer.read(
+          entryListProvider(journal).notifier,
+        );
         final entryDt = await entryList.createEntryWithImage(File(file.path));
         logger.d("Going to /entry/$entryDt from sharing intent.");
         _appRouter.push(EntryEditorRoute(dt: entryDt));

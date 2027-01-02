@@ -6,6 +6,7 @@ import "package:flutter/material.dart";
 import "package:flutter/rendering.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
 import "package:local_journal/providers/entry_list.dart";
+import "package:local_journal/providers/fs_setup.dart";
 import "package:local_journal/widgets/error_card.dart";
 import "package:local_journal/widgets/measure/entry_card.dart";
 import "package:local_journal/widgets/measure/entry_separator_with_text.dart";
@@ -35,13 +36,14 @@ class EntryListState extends ConsumerState<EntryListPage>
   @override
   Widget build(BuildContext context) {
     super.build(context);
-    final entries = ref.watch(entryListProvider);
+    final journal = ref.watch(currentJournalProvider);
+    final entries = ref.watch(entryListProvider(journal));
 
     return Stack(
       children: [
         RefreshIndicator(
           onRefresh: () async =>
-              ref.read(entryListProvider.notifier).fullReload(),
+              ref.read(entryListProvider(journal).notifier).fullReload(),
           child: switch (entries) {
             AsyncData(:final value) => CustomScrollView(
               controller: _scrollController,
@@ -100,7 +102,8 @@ class EntryListState extends ConsumerState<EntryListPage>
   }
 
   Future<void> jumpToDate(DateTime target) async {
-    ref.read(entryListProvider).whenData((entries) async {
+    final journal = ref.watch(currentJournalProvider);
+    ref.read(entryListProvider(journal)).whenData((entries) async {
       final entriesOnDay = max(
         entries
             .where(
